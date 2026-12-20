@@ -38,3 +38,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub disables scheduled workflows after 60 days without repo activity
+  # (commits etc.). This repo rarely changes, so re-enable ourselves on every
+  # scheduled run; that resets the inactivity timer without any commits.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh api -X PUT
+          "repos/${{ github.repository }}/actions/workflows/publish.yml/enable"
